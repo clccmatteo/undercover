@@ -2,6 +2,8 @@
 
 Matteo Colucci, Week 1 Day 3.
 
+My repo, with the code: [https://github.com/clccmatteo/undercover/tree/week1day3-matteocolucci.com](https://github.com/clccmatteo/undercover/tree/week1day3-matteocolucci.com)
+
 One agent planned and reviewed, and two others built at the same time in the same checkout. From the committed plan to the last commit took 26 minutes.
 
 ![A $2,240.00 approval waiting for a handler's sign-off](sign_off.png)
