@@ -369,7 +369,7 @@ dl .spread {
   padding: var(--xs) 0;
 }
 article:focus-visible {
-  outline-offset: -2px;
+  outline: none;
 }
 .current {
   margin-top: var(--l);

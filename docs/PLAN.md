@@ -187,9 +187,9 @@ Isolate the end-to-end tests first. Today `playwright.config.ts` reuses whatever
 
 Document setup, startup, the reset, both agent commands and expected results in `docs/STATUS.md`.
 
-- [ ] Complete the DESIGN.md render review, including the 320 px stress test. Fix visual failures and share paired desktop and phone screenshots of the queue, file and sign-off flow.
+- [x] Complete the DESIGN.md render review, including the 320 px stress test. Fix visual failures and share paired desktop and phone screenshots of the queue, file and sign-off flow.
 - [x] Run `npm run e2e` twice with `npm run dev` also running. Verify the queue, live steps, full decision, instructions and all three outcomes pass on both runs, and that the working queue is unchanged.
-- [ ] Follow a large approval in Playwright MCP. Confirm a direct payment fails, sign off as a handler, reload and verify one payment. Inspect a separate $1,000.00 approval that completed without human action.
+- [x] Follow a large approval in Playwright MCP. Confirm a direct payment fails, sign off as a handler, reload and verify one payment. Inspect a separate $1,000.00 approval that completed without human action.
 - [x] Run `uv run -m agent` live on all 25 claims against a scratch database. Every claim ends Decided, Waiting for sign-off or Waiting with a failure event, and none is left In progress. Report how many finished without sign-off, how many needed it, how many failed and any approval left unpaid.
 - [x] Compare four of those decisions with the policy wording. These expectations come from reading the claims against the wording, not from the answer key. Report any difference. Improve the instructions only with rules the wording supports, never with an answer to a particular claim.
 
