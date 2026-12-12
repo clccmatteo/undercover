@@ -5,10 +5,20 @@ import os
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing, contextmanager
+from datetime import UTC, datetime
+from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-from backend.models import Claim, ClaimSummary, Handler, PaymentStatus
+from backend.models import (
+    Claim,
+    ClaimSummary,
+    DecisionRequest,
+    EventKind,
+    Handler,
+    PaymentStatus,
+    Status,
+)
 
 DEFAULT_PATH = Path(__file__).parent / "undercover.db"
 
@@ -91,6 +101,10 @@ def list_handlers(db: sqlite3.Connection) -> list[Handler]:
     return [Handler(**json.loads(row["record"])) for row in rows]
 
 
+def get_handler(db: sqlite3.Connection, handler_id: str) -> Handler | None:
+    return next((h for h in list_handlers(db) if h.handler_id == handler_id), None)
+
+
 def get_claim(db: sqlite3.Connection, claim_id: str) -> Claim | None:
     row = db.execute(
         "SELECT record, status FROM claims WHERE claim_id = ?", (claim_id,)
@@ -123,8 +137,66 @@ def get_claim(db: sqlite3.Connection, claim_id: str) -> Claim | None:
     )
 
 
+def payout_approval_limit(db: sqlite3.Connection) -> int:
+    return db.execute("SELECT payout_approval_limit FROM settings").fetchone()[0]
+
+
 def policy_wording(db: sqlite3.Connection) -> str:
     return db.execute("SELECT policy_wording FROM settings").fetchone()[0]
+
+
+def set_status(db: sqlite3.Connection, claim_id: str, status: Status) -> None:
+    db.execute("UPDATE claims SET status = ? WHERE claim_id = ?", (status, claim_id))
+
+
+def add_event(
+    db: sqlite3.Connection, claim_id: str, kind: EventKind, message: str
+) -> None:
+    db.execute(
+        "INSERT INTO events (claim_id, kind, message, created_at) VALUES (?, ?, ?, ?)",
+        (claim_id, kind, message, _now()),
+    )
+
+
+def add_decision(
+    db: sqlite3.Connection, claim_id: str, decision: DecisionRequest
+) -> None:
+    db.execute(
+        "INSERT INTO decisions VALUES (?, ?, ?, ?, ?, ?, ?)",
+        (
+            claim_id,
+            decision.outcome,
+            cents(decision.payout),
+            decision.calculation,
+            decision.reason,
+            decision.policy_section,
+            _now(),
+        ),
+    )
+
+
+def add_payment(db: sqlite3.Connection, claim_id: str) -> int:
+    """Record the payment of the approved payout, and return its amount."""
+    payout = db.execute(
+        "SELECT payout FROM decisions WHERE claim_id = ?", (claim_id,)
+    ).fetchone()[0]
+    db.execute("INSERT INTO payments VALUES (?, ?, ?)", (claim_id, payout, _now()))
+    return payout
+
+
+def add_sign_off(db: sqlite3.Connection, claim_id: str, handler: Handler) -> None:
+    db.execute(
+        "INSERT INTO sign_offs VALUES (?, ?, ?, ?)",
+        (claim_id, handler.handler_id, handler.name, _now()),
+    )
+
+
+def cents(dollars: Decimal | float) -> int:
+    return round(dollars * 100)
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat()
 
 
 def _record(db: sqlite3.Connection, kind: str, record_id: str) -> dict[str, Any]:

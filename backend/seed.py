@@ -5,7 +5,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from backend.db import CLEAR, SCHEMA, transaction
+from backend.db import CLEAR, SCHEMA, cents, transaction
 
 DATA = Path(__file__).parents[1] / "data"
 
@@ -37,7 +37,7 @@ def _seed(db: sqlite3.Connection, data: Path) -> None:
         return json.loads((data / name).read_text(encoding="utf-8"))
 
     wording = (data / "policy_wording.md").read_text(encoding="utf-8")
-    limit = round(load("company.json")["payout_approval_limit"] * 100)
+    limit = cents(load("company.json")["payout_approval_limit"])
     db.execute("INSERT INTO settings VALUES (?, ?)", (limit, wording))
 
     plans = load("plans.json")

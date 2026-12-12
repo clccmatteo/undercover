@@ -125,12 +125,12 @@ A payment must equal the approved payout, so a large approval cannot be paid in 
 
 Each change writes its event in the same transaction. A payment refused because it needs sign-off also writes one, so handlers can see that the agent tried.
 
-- [ ] Run `npm run check:python`. Verify only one of several concurrent starts succeeds, and that repeated starts, decisions on a claim that is not in progress and decision overwrites return 409.
-- [ ] Invalid decisions return 422: a missing field, an empty reason, an unknown outcome, a section outside 1 to 12, a payout with three decimal places, an approval of zero and a decline or referral with a payout.
-- [ ] Payment requests on declined, referred, waiting and in-progress claims return 409. Exactly $1,000.00 succeeds without sign-off.
-- [ ] For a $1,000.01 approval, direct requests for $1,000.01 and $1,000.00 both return 409, leave zero payments and add a blocked payment event. Repeat with a different limit in the seeded company settings to verify it is read from there.
-- [ ] Unknown handlers, a handler without the approval right, premature sign-off, mismatched amounts and duplicate requests cannot release funds. A valid sign-off records the handler, time and exactly one payment for $1,000.01. Restart the app and verify it persists.
-- [ ] Events return in order with their times. A released claim can be started again and keeps its earlier events.
+- [x] Run `npm run check:python`. Verify only one of several concurrent starts succeeds, and that repeated starts, decisions on a claim that is not in progress and decision overwrites return 409.
+- [x] Invalid decisions return 422: a missing field, an empty reason, an unknown outcome, a section outside 1 to 12, a payout with three decimal places, an approval of zero and a decline or referral with a payout.
+- [x] Payment requests on declined, referred, waiting and in-progress claims return 409. Exactly $1,000.00 succeeds without sign-off.
+- [x] For a $1,000.01 approval, direct requests for $1,000.01 and $1,000.00 both return 409, leave zero payments and add a blocked payment event. Repeat with a different limit in the seeded company settings to verify it is read from there.
+- [x] Unknown handlers, a handler without the approval right, premature sign-off, mismatched amounts and duplicate requests cannot release funds. A valid sign-off records the handler, time and exactly one payment for $1,000.01. Restart the app and verify it persists.
+- [x] Events return in order with their times. A released claim can be started again and keeps its earlier events.
 
 ## 3. Give handlers a working dashboard
 

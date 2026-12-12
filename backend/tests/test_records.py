@@ -1,20 +1,9 @@
 import json
-import shutil
 
 from fastapi.testclient import TestClient
 
 from backend import db, seed
 from backend.main import app
-
-SEED_FILES = [
-    "claims.json",
-    "policies.json",
-    "customers.json",
-    "plans.json",
-    "handlers.json",
-    "company.json",
-    "policy_wording.md",
-]
 
 
 def set_status(claim_id: str, status: str) -> None:
@@ -121,12 +110,9 @@ def test_restart_keeps_the_state_and_reset_clears_it():
     assert {claim["status"] for claim in claims} == {"waiting"}
 
 
-def test_only_the_seven_seed_files_are_read(tmp_path):
-    folder = tmp_path / "data"
-    folder.mkdir()
-    for name in SEED_FILES:
-        shutil.copy(seed.DATA / name, folder)
-    seed.prepare(folder)
+def test_only_the_seven_seed_files_are_read(data_folder):
+    assert len(list(data_folder.iterdir())) == 7
+    seed.prepare(data_folder)
     with db.transaction() as connection:
         assert len(db.list_claims(connection)) == 25
 
