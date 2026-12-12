@@ -185,7 +185,7 @@ time {
   height: var(--s);
   border-radius: 50%;
   border: var(--ring);
-  background: var(--green);
+  background: var(--ink);
   margin-right: var(--s);
 }
 .group {
