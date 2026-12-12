@@ -153,3 +153,47 @@ it("opens the read-only instructions with the wording", async () => {
   expect(screen.getByText(/Covered expenses/)).toBeDefined();
   expect(screen.queryByRole("textbox")).toBeNull();
 });
+
+it("refreshes the file and queue only while visible, retaining open evidence", async () => {
+  const responses = routes(rome);
+  const mock = setup(responses);
+  const receipt = await screen.findByText("Hotel receipt");
+  fireEvent.click(receipt);
+  const updated: Claim = {
+    ...rome,
+    status: "in_progress",
+    events: [
+      {
+        event_id: 1,
+        kind: "started",
+        created_at: "2026-07-07T10:00:00Z",
+        message: "Started the claim",
+      },
+    ],
+  };
+  Object.assign(responses, routes(updated));
+  const hidden = vi.spyOn(document, "hidden", "get").mockReturnValue(true);
+  try {
+    fireEvent(document, new Event("visibilitychange"));
+    const count = mock.mock.calls.length;
+    vi.useFakeTimers();
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(mock).toHaveBeenCalledTimes(count);
+    hidden.mockReturnValue(false);
+    fireEvent(document, new Event("visibilitychange"));
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(mock).toHaveBeenCalledTimes(count + 4);
+  } finally {
+    vi.useRealTimers();
+    hidden.mockRestore();
+  }
+  expect(await screen.findAllByText("In progress")).toHaveLength(2);
+  expect(receipt.closest("details")?.open).toBe(true);
+  fireEvent.click(screen.getByText("Show activity"));
+  expect(screen.getAllByRole("listitem")).toHaveLength(1);
+});
+it("distinguishes an unpaid approval from a hold", async () => {
+  setup(routes({ ...pending, status: "decided", payment_status: "due" }));
+  expect(await screen.findByText("Approved · Not paid")).toBeDefined();
+  expect(screen.queryByText("Review payment")).toBeNull();
+});

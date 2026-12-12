@@ -175,10 +175,10 @@ Poll the queue and the open claim, and draw the timeline from recorded events. S
 
 `uv run -m agent` works every waiting claim in queue order, each on its own thread ID. One claim's failure is recorded and the run moves on. A missing API key stops the run before any claim starts.
 
-- [ ] With Playwright MCP, post a claim's steps to the API one at a time. See Waiting change to In progress, then see the records read, decision and payment or sign-off status appear without refreshing. Reload and verify the same ordered timeline without duplicates. Verify polling stops while the page is hidden.
+- [x] With Playwright MCP, post a claim's steps to the API one at a time. See Waiting change to In progress, then see the records read, decision and payment or sign-off status appear without refreshing. Reload and verify the same ordered timeline without duplicates. Verify polling stops while the page is hidden.
 - [x] Exercise `uv run -m agent` with a stub and a mixed queue. Verify one output line per waiting claim in queue order, distinct thread IDs, and no work on in-progress, pending or decided claims. A second run reports no waiting claims.
 - [x] Simulate a model failure before the decision. Verify a visible failure event, return to Waiting for a later run and continued processing of the next claim without an immediate retry.
-- [ ] Simulate a failure between the decision and the payment. The decision stands, the dashboard shows Approved and not paid, and a later request to the payment operation pays it once.
+- [x] Simulate a failure between the decision and the payment. The decision stands, the dashboard shows Approved and not paid, and a later request to the payment operation pays it once.
 - [ ] Run `npm run check:python` and `npm run check:ts`. Verify both pass with no external model calls.
 
 ## 6. Verify the complete pilot

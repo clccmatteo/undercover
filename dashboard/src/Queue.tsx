@@ -19,9 +19,11 @@ export function State({ status }: { readonly status: Status }) {
 export function Queue({
   claims,
   selected,
+  error,
 }: {
   readonly claims: ClaimSummary[];
   readonly selected: string;
+  readonly error: boolean;
 }) {
   const [filtered, filter] = useState(false);
   const list = useRef<HTMLDivElement>(null);
@@ -49,6 +51,7 @@ export function Queue({
         </button>
       </div>
       <div className="list" ref={list}>
+        {error && <p role="alert">Could not refresh claims. Retrying…</p>}
         {!claims.length && <p>No claims in the queue.</p>}
         {filtered && !pending.length && (
           <p>No payments are waiting for sign-off.</p>

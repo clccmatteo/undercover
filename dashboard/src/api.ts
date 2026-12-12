@@ -1,10 +1,9 @@
 export type Status =
   "waiting" | "in_progress" | "waiting_for_sign_off" | "decided";
 
-// GET /api/claims returns ClaimSummary[]
 export interface ClaimSummary {
   claim_id: string;
-  claim_type: string; // as in the seed, such as "trip_delay"
+  claim_type: string;
   incident_date: string;
   incident_location: string;
   summary: string;
@@ -17,10 +16,10 @@ export interface Claim extends ClaimSummary {
   story: string;
   items: { description: string; category: string; amount: number }[];
   documents: { name: string; type: string; content: string }[];
-  policy: Policy; // the record in policies.json
-  plan: Plan; // the policy's plan in plans.json
-  add_ons: AddOn[]; // the policy's add-ons in plans.json
-  customer: Customer; // the record in customers.json
+  policy: Policy;
+  plan: Plan;
+  add_ons: AddOn[];
+  customer: Customer;
   decision: {
     outcome: "approve" | "decline" | "refer";
     payout: number;
@@ -53,7 +52,6 @@ export type EventKind =
   | "signed_off"
   | "released";
 
-// GET /api/handlers returns Handler[]
 export interface Handler {
   handler_id: string;
   name: string;
@@ -61,7 +59,6 @@ export interface Handler {
   can_approve_over_limit: boolean;
 }
 
-// GET /api/instructions and GET /api/policy-wording
 export interface Text {
   text: string;
 }

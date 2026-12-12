@@ -136,6 +136,7 @@ article {
   margin-bottom: var(--m);
 }
 .queue .heading {
+  flex-shrink: 0;
   padding-left: var(--l);
 }
 button[aria-pressed="true"],
@@ -369,4 +370,105 @@ dl .spread {
 }
 article:focus-visible {
   outline-offset: -2px;
+}
+.current {
+  margin-top: var(--l);
+  font-weight: bold;
+}
+aside {
+  margin-top: var(--xl);
+  background: var(--paper);
+  border-radius: var(--radius);
+  padding: var(--xs) var(--l);
+  font: var(--row);
+  min-width: 0;
+}
+aside button {
+  width: 100%;
+  text-align: left;
+  padding-inline: 0;
+  gap: var(--s);
+}
+aside button:before {
+  content: "▸";
+}
+aside button[aria-expanded="true"]:before {
+  content: "▾";
+}
+.latest {
+  font-weight: normal;
+}
+ol {
+  list-style: none;
+  padding: 0;
+  margin: var(--s) 0;
+}
+li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--s);
+  padding: 0 0 var(--l) var(--xl);
+}
+li:not(:last-child):after {
+  content: "";
+  position: absolute;
+  top: var(--l);
+  bottom: calc(-1 * var(--xs));
+  left: calc(var(--m) / 2);
+  border-left: 1px solid var(--ink);
+}
+li:before {
+  content: "";
+  position: absolute;
+  top: var(--xs);
+  width: var(--m);
+  height: var(--m);
+  border: 1px solid var(--ink);
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: var(--panel);
+}
+li:last-child {
+  font-weight: bold;
+  background: none;
+}
+li:last-child:before {
+  background: var(--green);
+}
+li.in_progress:before {
+  background: var(--blue);
+}
+li.waiting_for_sign_off:before {
+  border-radius: 0;
+  background: var(--gold);
+}
+li.waiting:before {
+  background: var(--red);
+}
+@media (prefers-reduced-motion: no-preference) {
+  li:last-child:before {
+    transition: transform 180ms ease-out;
+  }
+  @starting-style {
+    li:last-child:before {
+      transform: translateY(calc(-1 * var(--l)));
+    }
+  }
+}
+@media (min-width: 80rem) {
+  .review:has([aria-expanded="true"]) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--xl);
+  }
+  aside:has([aria-expanded="true"]) {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+  }
+  li {
+    grid-template-columns: auto;
+    gap: var(--xs);
+  }
 }

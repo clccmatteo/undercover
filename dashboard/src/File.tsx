@@ -1,3 +1,4 @@
+import { Timeline } from "./Timeline";
 import { Records } from "./Records";
 import type { Claim } from "./api";
 import { State } from "./Queue";
@@ -61,7 +62,9 @@ export function File({
               <code>{claim.claim_id}</code>
               {title(claim.claim_type)}
             </div>
-            <State status={claim.status} />
+            <span aria-live="polite">
+              <State status={claim.status} />
+            </span>
           </div>
           <div className="spread place">
             <h1>{claim.incident_location}</h1>
@@ -73,9 +76,19 @@ export function File({
             <span>Incident {date(claim.incident_date)}</span>
             <span>Submitted {date(claim.submitted_on)}</span>
           </div>
+          {claim.status === "in_progress" && claim.events.length > 0 && (
+            <p className="current">
+              Latest action · {claim.events.at(-1)?.message}
+            </p>
+          )}
           {claim.decision && <Decision claim={claim} onSigned={onSigned} />}
-          <Evidence claim={claim} />
-          <Records claim={claim} />
+          <div className="review">
+            <Timeline claim={claim} />
+            <div>
+              <Evidence claim={claim} />
+              <Records claim={claim} />
+            </div>
+          </div>
         </>
       ) : (
         !error && <p>Loading claim…</p>

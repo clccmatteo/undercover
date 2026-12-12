@@ -94,7 +94,7 @@ export function App() {
           className={id ? "workspace open" : "workspace"}
         >
           {data ? (
-            <Queue claims={data} selected={selected ?? ""} />
+            <Queue claims={data} selected={selected ?? ""} error={error} />
           ) : (
             <p>{error ? "Could not load claims." : "Loading claims…"}</p>
           )}
