@@ -101,12 +101,12 @@ Seed a local SQLite database when it is empty, preserving the order in `claims.j
 
 Decided claims are final, so `uv run -m backend.seed` resets the queue. It replaces the rows in one transaction, because Windows cannot delete a database file that the backend has open.
 
-- [ ] Run `uv run pytest backend/tests -q` against temporary databases. Verify that restarting preserves existing state and creates no duplicate claims, and that a reset returns a changed claim to Waiting.
-- [ ] Start `npm run dev`. On port 8000, `GET /api/health` returns 200 and `GET /api/claims` returns 25 waiting claims in source order, starting with CLM-1001.
-- [ ] `GET /api/claims/CLM-1001` returns the Rome trip delay, $420.00 in items, story, dates, documents, POL-2001, the Premium plan's terms, add-ons and CUS-3001 with one previous claim. An unknown ID returns 404.
-- [ ] `GET /api/policy-wording` matches `data/policy_wording.md`, and `GET /api/handlers` returns the three handlers.
-- [ ] Seeding succeeds from a temporary folder holding only the seven files. `git grep -nE "evals|claims_manual|knowledge|security" -- backend agent ":!*/tests/*"` finds nothing, and no response carries the claims manual's figures.
-- [ ] Fetch `/openapi.json`. A test verifies that every operation has a unique `operation_id` and a description, and that every parameter and body field is required.
+- [x] Run `uv run pytest backend/tests -q` against temporary databases. Verify that restarting preserves existing state and creates no duplicate claims, and that a reset returns a changed claim to Waiting.
+- [x] Start `npm run dev`. On port 8000, `GET /api/health` returns 200 and `GET /api/claims` returns 25 waiting claims in source order, starting with CLM-1001.
+- [x] `GET /api/claims/CLM-1001` returns the Rome trip delay, $420.00 in items, story, dates, documents, POL-2001, the Premium plan's terms, add-ons and CUS-3001 with one previous claim. An unknown ID returns 404.
+- [x] `GET /api/policy-wording` matches `data/policy_wording.md`, and `GET /api/handlers` returns the three handlers.
+- [x] Seeding succeeds from a temporary folder holding only the seven files. `git grep -nE "evals|claims_manual|knowledge|security" -- backend agent ":!*/tests/*"` finds nothing, and no response carries the claims manual's figures.
+- [x] Fetch `/openapi.json`. A test verifies that every operation has a unique `operation_id` and a description, and that every parameter and body field is required.
 
 ## 2. Enforce decisions and payment rules in the backend
 
