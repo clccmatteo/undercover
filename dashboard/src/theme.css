@@ -1,0 +1,57 @@
+@font-face {
+  font-family: "Instrument Sans";
+  src: url(/fonts/InstrumentSans.ttf);
+}
+@font-face {
+  font-family: "Instrument Sans";
+  src: url(/fonts/InstrumentSans-Bold.ttf);
+  font-weight: 700;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url(/fonts/InstrumentSerif.ttf);
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url(/fonts/JetBrainsMono.ttf);
+}
+:root {
+  --green: #06d6a0;
+  --gold: #ffc145;
+  --coral: #f78c6b;
+  --blue: #118ab2;
+  --red: #ef476f;
+  --midnight: #073b4c;
+  --ink: var(--midnight);
+  --paper: #f0f4f5;
+  --panel: white;
+  --selected: color-mix(in srgb, var(--green) 15%, var(--panel));
+  --rule: color-mix(in srgb, var(--ink) 14%, var(--panel));
+  --place: 700 2rem/2.25rem "Instrument Sans", sans-serif;
+  --section: 700 1.25rem/1.5rem "Instrument Sans", sans-serif;
+  --body: 1rem/1.5rem "Instrument Sans", sans-serif;
+  --row: 0.875rem/1.25rem "Instrument Sans", sans-serif;
+  --quote: 1.5rem/2rem "Instrument Serif", serif;
+  --code: 0.8125rem/1.25rem "JetBrains Mono", monospace;
+  --amount: 1rem/1.5rem "JetBrains Mono", monospace;
+  --xs: 0.25rem;
+  --s: 0.5rem;
+  --m: 0.75rem;
+  --l: 1rem;
+  --xl: 1.5rem;
+  --xxl: 2rem;
+  --space: 3rem;
+  --radius: 1rem;
+  --control: 0.5rem;
+  --target: 2.75rem;
+  --measure: 65ch;
+  --ring: 2px solid var(--ink);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --paper: #04232e;
+    --ink: #cdd8db;
+    --panel: black;
+  }
+}

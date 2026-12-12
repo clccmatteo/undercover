@@ -140,11 +140,11 @@ Build the queue, claim file and read-only instructions in React with strict Type
 
 A cited section opens inline from the wording. Show instructions and wording as plain text with their line breaks, with no Markdown library.
 
-- [ ] Render the Rome claim and a separate pending payment fixture at 1440 × 900 and 390 × 844. Verify the manifest, selected file, evidence and inline review against DESIGN.md before extending to every state.
-- [ ] Run `npm run check:ts`. Cover loading, error and empty states, the four status labels, USD formatting such as $1,250.00, the sign-off filter and the sign-off controls with Vitest.
-- [ ] With `npm run dev` and Playwright MCP, open `http://localhost:5173/`. Verify queue order, open CLM-1001 by keyboard, inspect all items, documents, customer history and policy details, then return to the queue. Reload `#/claims/CLM-1001` and verify the same file opens.
-- [ ] In a scratch database, inspect approved, declined and referred examples. Verify reasons, section, calculation and payment state. Only a pending approval offers handler selection and sign-off. Sign off, reload and confirm the new state survives.
-- [ ] Compare the instructions page with `GET /api/instructions` and verify there is no editor. Check readable labels, amounts and focus indicators at narrow and desktop widths in light and dark modes.
+- [x] Render the Rome claim and a separate pending payment fixture at 1440 × 900 and 390 × 844. Verify the manifest, selected file, evidence and inline review against DESIGN.md before extending to every state.
+- [x] Run `npm run check:ts`. Cover loading, error and empty states, the four status labels, USD formatting such as $1,250.00, the sign-off filter and the sign-off controls with Vitest.
+- [x] With `npm run dev` and Playwright MCP, open `http://localhost:5173/`. Verify queue order, open CLM-1001 by keyboard, inspect all items, documents, customer history and policy details, then return to the queue. Reload `#/claims/CLM-1001` and verify the same file opens.
+- [x] In a scratch database, inspect approved, declined and referred examples. Verify reasons, section, calculation and payment state. Only a pending approval offers handler selection and sign-off. Sign off, reload and confirm the new state survives.
+- [x] Compare the instructions page with `GET /api/instructions` and verify there is no editor. Check readable labels, amounts and focus indicators at narrow and desktop widths in light and dark modes.
 
 ## 4. Run the agent on one claim
 
