@@ -3,32 +3,48 @@
 import argparse
 import os
 import sys
+from textwrap import shorten
+from typing import Any
 from uuid import uuid4
 
+import httpx
 from langchain_core.language_models import BaseChatModel
 
 from agent import main
-from agent.tools import call
+from agent.tools import Refused, call
+
+
+def waiting_claims() -> list[str]:
+    """Return the ids of the waiting claims, in queue order."""
+    claims = call("GET", "/claims")
+    return [claim["claim_id"] for claim in claims if claim["status"] == "waiting"]
+
+
+def describe(claim: dict[str, Any]) -> str:
+    """Describe how a run left a claim."""
+    decision = claim["decision"]
+    if decision is None:
+        return claim["events"][-1]["message"]
+    payment_status = claim["payment_status"].replace("_", " ")
+    return (
+        f"{decision['outcome']}  ${decision['payout']:,.2f}  payment: {payment_status}"
+    )
 
 
 def work(claim_id: str, llm: BaseChatModel) -> bool:
-    """Work one claim, print one line about it and return whether it was decided."""
+    """Work one claim, print one line about it and return whether all went well."""
+    failure = ""
     try:
         claim = main.run(claim_id, f"{claim_id}-{uuid4()}", llm)
+    except Refused as error:
+        print(f"{claim_id}  refused: {error}")
+        return False
     except Exception as error:
         # One claim's failure must not stop the rest of the queue.
-        print(f"{claim_id}  failed: {' '.join(str(error).split())}")
-        return False
-    decision = claim["decision"]
-    if decision is None:
-        print(f"{claim_id}  {claim['events'][-1]['message']}")
-        return False
-    payment_status = claim["payment_status"].replace("_", " ")
-    print(
-        f"{claim_id}  {decision['outcome']}  ${decision['payout']:,.2f}  "
-        f"payment: {payment_status}"
-    )
-    return True
+        claim = call("GET", f"/claims/{claim_id}")
+        failure = f"  failed: {shorten(str(error), 160)}"
+    print(f"{claim_id}  {describe(claim)}{failure}")
+    return claim["decision"] is not None and not failure
 
 
 def command() -> int:
@@ -44,13 +60,14 @@ def command() -> int:
         return 1
     llm = main.model()
 
-    if claim_id:
-        return 0 if work(claim_id, llm) else 1
-    claims = call("GET", "/claims")
-    waiting = [claim["claim_id"] for claim in claims if claim["status"] == "waiting"]
-    if not waiting:
+    try:
+        claim_ids = [claim_id] if claim_id else waiting_claims()
+        results = [work(claim_id, llm) for claim_id in claim_ids]
+    except httpx.ConnectError:
+        print("The backend is not running. Start it with npm run dev.")
+        return 1
+    if not results:
         print("No claims are waiting.")
-    results = [work(claim_id, llm) for claim_id in waiting]
     return 0 if all(results) else 1
 
 

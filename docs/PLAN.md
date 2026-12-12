@@ -179,7 +179,7 @@ Poll the queue and the open claim, and draw the timeline from recorded events. S
 - [x] Exercise `uv run -m agent` with a stub and a mixed queue. Verify one output line per waiting claim in queue order, distinct thread IDs, and no work on in-progress, pending or decided claims. A second run reports no waiting claims.
 - [x] Simulate a model failure before the decision. Verify a visible failure event, return to Waiting for a later run and continued processing of the next claim without an immediate retry.
 - [x] Simulate a failure between the decision and the payment. The decision stands, the dashboard shows Approved and not paid, and a later request to the payment operation pays it once.
-- [ ] Run `npm run check:python` and `npm run check:ts`. Verify both pass with no external model calls.
+- [x] Run `npm run check:python` and `npm run check:ts`. Verify both pass with no external model calls.
 
 ## 6. Verify the complete pilot
 
@@ -188,10 +188,10 @@ Isolate the end-to-end tests first. Today `playwright.config.ts` reuses whatever
 Document setup, startup, the reset, both agent commands and expected results in `docs/STATUS.md`.
 
 - [ ] Complete the DESIGN.md render review, including the 320 px stress test. Fix visual failures and share paired desktop and phone screenshots of the queue, file and sign-off flow.
-- [ ] Run `npm run e2e` twice with `npm run dev` also running. Verify the queue, live steps, full decision, instructions and all three outcomes pass on both runs, and that the working queue is unchanged.
+- [x] Run `npm run e2e` twice with `npm run dev` also running. Verify the queue, live steps, full decision, instructions and all three outcomes pass on both runs, and that the working queue is unchanged.
 - [ ] Follow a large approval in Playwright MCP. Confirm a direct payment fails, sign off as a handler, reload and verify one payment. Inspect a separate $1,000.00 approval that completed without human action.
-- [ ] Run `uv run -m agent` live on all 25 claims against a scratch database. Every claim ends Decided, Waiting for sign-off or Waiting with a failure event, and none is left In progress. Report how many finished without sign-off, how many needed it, how many failed and any approval left unpaid.
-- [ ] Compare four of those decisions with the policy wording. These expectations come from reading the claims against the wording, not from the answer key. Report any difference. Improve the instructions only with rules the wording supports, never with an answer to a particular claim.
+- [x] Run `uv run -m agent` live on all 25 claims against a scratch database. Every claim ends Decided, Waiting for sign-off or Waiting with a failure event, and none is left In progress. Report how many finished without sign-off, how many needed it, how many failed and any approval left unpaid.
+- [x] Compare four of those decisions with the policy wording. These expectations come from reading the claims against the wording, not from the answer key. Report any difference. Improve the instructions only with rules the wording supports, never with an answer to a particular claim.
 
 | Claim | Expected from the wording |
 | --- | --- |
@@ -200,8 +200,8 @@ Document setup, startup, the reset, both agent commands and expected results in 
 | CLM-1013 | Decline under section 3. A delay of 7 hours 5 minutes is short of Economy's 12. |
 | CLM-1017 | Refer under section 5. The police report is still to come. |
 
-- [ ] Run `npm run check` from the root with `PYTHON_DOTENV_DISABLED=1` and no `OPENROUTER_API_KEY`, so that no test can reach a model. Require formatting, lint, type checks, pytest, Vitest and Playwright to pass with the existing 80% coverage gates intact.
-- [ ] Leave the working queue reset, with 25 waiting claims.
+- [x] Run `npm run check` from the root with `PYTHON_DOTENV_DISABLED=1` and no `OPENROUTER_API_KEY`, so that no test can reach a model. Require formatting, lint, type checks, pytest, Vitest and Playwright to pass with the existing 80% coverage gates intact.
+- [x] Leave the working queue reset, with 25 waiting claims.
 
 ## While implementing
 

@@ -1,7 +1,8 @@
+import httpx
 import pytest
 
 from agent import __main__ as command_line
-from agent import main
+from agent import main, tools
 from agent.tests.stub import DONE, READS, approve_and_pay, decision, stub
 
 
@@ -52,14 +53,14 @@ def test_a_claim_that_is_not_waiting(run_command):
     code, lines, llm = run_command(["CLM-1001"])
     assert code == 1
     assert lines == [
-        "CLM-1001  failed: CLM-1001 is decided. This needs a claim that is waiting."
+        "CLM-1001  refused: CLM-1001 is decided. This needs a claim that is waiting."
     ]
     assert llm.prompts == []
 
 
 def test_an_unknown_claim(run_command):
     code, lines, _ = run_command(["CLM-9999"])
-    assert (code, lines) == (1, ["CLM-9999  failed: There is no claim CLM-9999."])
+    assert (code, lines) == (1, ["CLM-9999  refused: There is no claim CLM-9999."])
 
 
 def test_the_queue(backend, run_command):
@@ -96,8 +97,9 @@ def test_the_queue_moves_on_after_a_failure(backend, run_command):
     )
     assert code == 1
     assert lines == [
-        "CLM-1001  failed: The model is down",
-        "CLM-1002  failed: The model is down",
+        "CLM-1001  The agent stopped before it recorded a decision  "
+        "failed: The model is down",
+        "CLM-1002  approve  $300.00  payment: due  failed: The model is down",
         "CLM-1003  The agent finished without recording a decision",
         "CLM-1004  approve  $420.00  payment: paid",
     ]
@@ -116,3 +118,19 @@ def test_a_missing_key_stops_the_run(backend, monkeypatch, capsys, arguments):
     assert command_line.command() == 1
     assert "OPENROUTER_API_KEY is not set" in capsys.readouterr().out
     assert set(statuses(backend).values()) == {"waiting"}
+
+
+@pytest.mark.parametrize("arguments", [[], ["CLM-1001"]])
+def test_a_backend_that_is_not_running(monkeypatch, run_command, arguments):
+    def refuse(request):
+        raise httpx.ConnectError("Connection refused")
+
+    transport = httpx.MockTransport(refuse)
+    monkeypatch.setattr(
+        tools,
+        "backend",
+        lambda: httpx.Client(transport=transport, base_url="http://backend"),
+    )
+    code, lines, _ = run_command(arguments)
+    assert code == 1
+    assert lines == ["The backend is not running. Start it with npm run dev."]
