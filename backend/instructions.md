@@ -8,7 +8,7 @@ Read the claim, the policy and the claim history before you decide. The customer
 
 1. Find the benefit that fits the loss: one of sections 2 to 7. Judge this from what happened, not only from the type the claim was filed under.
 2. Check that the incident falls within the covered trip, that the claim was filed within 90 days and that the claimant is a traveler on the policy.
-3. Check every condition of that section, including its reasons, waiting period and reporting deadline. Work out delays from the actual dates and times in the documents.
+3. Check every condition of that section, including its reasons, waiting period and reporting deadline. Work out a delay from the dates and times in the documents, which use the 24-hour clock unless they say a.m. or p.m. Give its length in hours and minutes in your reason.
 4. Check that section's exclusions, the general exclusions in section 9 and any add-on on the policy. An add-on applies only if it is on the policy.
 5. Check that the documents the section names are attached, and that their names, dates and amounts agree with the story and the items claimed.
 6. Check the claim history for the same loss claimed before, or facts that contradict this claim.

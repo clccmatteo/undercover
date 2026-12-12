@@ -1,36 +1,21 @@
 """The UnderCover Agent."""
 
 import os
+from typing import Any
 
-import httpx
 from dotenv import load_dotenv
 from langchain.agents import create_agent
 from langchain_core.language_models import BaseChatModel
-from langchain_core.tools import tool
 from langchain_openai import ChatOpenAI
 from pydantic import SecretStr
 
+from agent.tools import call, claim_tools
+
 load_dotenv(override=True)
 
-BACKEND_URL = "http://localhost:8000"
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 DEFAULT_MODEL = "openai/gpt-6-luna"
-SYSTEM_PROMPT = """You are the UnderCover Agent.
-Check that the backend is running, then say hello."""
-
-
-def backend() -> httpx.Client:
-    """Return a client for the UnderCover backend."""
-    return httpx.Client(base_url=BACKEND_URL, timeout=10)
-
-
-@tool
-def check_backend() -> str:
-    """Check whether the UnderCover backend is running."""
-    with backend() as client:
-        response = client.get("/api/health")
-    response.raise_for_status()
-    return response.json()["status"]
+STEP_LIMIT = 50
 
 
 def model() -> ChatOpenAI:
@@ -44,13 +29,34 @@ def model() -> ChatOpenAI:
     )
 
 
-def run(claim_id: str, thread_id: str, llm: BaseChatModel | None = None) -> str:
-    """Run the agent on one claim and return its final reply."""
-    agent = create_agent(
-        llm or model(), tools=[check_backend], system_prompt=SYSTEM_PROMPT
-    )
-    result = agent.invoke(
-        {"messages": [{"role": "user", "content": f"Claim {claim_id}"}]},
-        config={"configurable": {"thread_id": thread_id}},
-    )
-    return result["messages"][-1].text
+def system_prompt() -> str:
+    """Return the agent's instructions followed by the policy wording."""
+    instructions = call("GET", "/instructions")["text"]
+    wording = call("GET", "/policy-wording")["text"]
+    return f"{instructions}\n\n{wording}"
+
+
+def run(
+    claim_id: str, thread_id: str, llm: BaseChatModel | None = None
+) -> dict[str, Any]:
+    """Work one waiting claim, and return it as the backend holds it afterwards."""
+    llm = llm or model()
+    call("POST", f"/claims/{claim_id}/start")
+    reason = "The agent stopped before it recorded a decision"
+    try:
+        agent = create_agent(
+            llm, tools=claim_tools(claim_id), system_prompt=system_prompt()
+        )
+        agent.invoke(
+            {"messages": [{"role": "user", "content": f"Decide claim {claim_id}."}]},
+            config={
+                "configurable": {"thread_id": thread_id},
+                "recursion_limit": STEP_LIMIT,
+            },
+        )
+        reason = "The agent finished without recording a decision"
+    finally:
+        claim = call("GET", f"/claims/{claim_id}")
+        if claim["status"] == "in_progress":
+            claim = call("POST", f"/claims/{claim_id}/release", {"reason": reason})
+    return claim

@@ -162,12 +162,12 @@ Keep `run(claim_id, thread_id)` and the injectable test model. Use LangChain's `
 
 When the backend refuses a decision or payment, the tool returns the backend's explanation, so the model can correct an invalid decision or stop at a blocked payment.
 
-- [ ] Run `uv run pytest agent/tests -q` with a scripted model and the real backend in process. Verify the supplied thread ID reaches LangChain, the system prompt holds the API's instructions and wording in full, and no prompt or tool result holds the customer's email, phone, address or date of birth.
-- [ ] Exercise approve, decline and refer. Verify each stored decision matches the script and that the timeline lists the records read, the decision and the payment in order.
-- [ ] Confirm a small approval triggers one payment for the recorded amount. A large approval stays pending even if the stub tries to pay. Verify the tool list is exactly the five above and none takes a claim id, path or handler.
-- [ ] Script an invalid decision followed by a valid one, and a run that ends with no decision. The first is decided once. The second returns to Waiting with a visible event.
-- [ ] Test `uv run -m agent CLM-1001` through the CLI entry point with a stub. Expect one line with the claim ID, outcome, amount and payment status, with all other claims unchanged. A claim that is not waiting prints why and exits with code 1.
-- [ ] Run `uv run -m agent CLM-1001` live once against a scratch database. It records a decision with a reason of two or three sentences and a numbered section. Fix the instructions if it does not.
+- [x] Run `uv run pytest agent/tests -q` with a scripted model and the real backend in process. Verify the supplied thread ID reaches LangChain, the system prompt holds the API's instructions and wording in full, and no prompt or tool result holds the customer's email, phone, address or date of birth.
+- [x] Exercise approve, decline and refer. Verify each stored decision matches the script and that the timeline lists the records read, the decision and the payment in order.
+- [x] Confirm a small approval triggers one payment for the recorded amount. A large approval stays pending even if the stub tries to pay. Verify the tool list is exactly the five above and none takes a claim id, path or handler.
+- [x] Script an invalid decision followed by a valid one, and a run that ends with no decision. The first is decided once. The second returns to Waiting with a visible event.
+- [x] Test `uv run -m agent CLM-1001` through the CLI entry point with a stub. Expect one line with the claim ID, outcome, amount and payment status, with all other claims unchanged. A claim that is not waiting prints why and exits with code 1.
+- [x] Run `uv run -m agent CLM-1001` live once against a scratch database. It records a decision with a reason of two or three sentences and a numbered section. Fix the instructions if it does not.
 
 ## 5. Show live progress and work the queue
 
